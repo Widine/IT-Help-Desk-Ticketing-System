@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinema IT Help Desk</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #14243b;
+    margin: 0;
+}
+header {
+    background: #14243b;
+    color: white;
+    padding: 25px;
+}
+main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+}
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    flex: 1 1 340px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    color: #14243b;
+    background: white;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 16px;
+}
+button {
+    background: #245caa;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.ticket {
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+.High {
+    background: #fee2e2;
+    border-left: 6px solid red;
+}
+.Medium {
+    background: #fef3c7;
+    border-left: 6px solid orange;
+}
+.Low {
+    background: #dcfce7;
+    border-left: 6px solid green;
+}
+#statistics {
+    background: #e5edf8;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Cinema IT Help Desk</h1>
+    <p>Movie Theater IT Support</p>
+    <p>Widine Demosthene | COSC 369</p>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>Employee Portal</h2>
+
+<label>Employee Name</label>
+<input id="name" placeholder="Enter your name">
+
+<label>Department</label>
+<select id="department">
+    <option>Projection Room</option>
+    <option>Box Office</option>
+    <option>Concessions</option>
+    <option>Management</option>
+</select>
+
+<label>Priority</label>
+<select id="priority">
+    <option>High</option>
+    <option>Medium</option>
+    <option>Low</option>
+</select>
+
+<label>Problem Description</label>
+<textarea id="problem" rows="5"
+placeholder="Describe the technology problem"></textarea>
+
+<button onclick="submitTicket()">Submit Ticket</button>
+
+<p id="message"></p>
+</section>
+
+<section class="panel">
+<h2>IT Administrator Dashboard</h2>
+
+<p id="statistics"></p>
+
+<label>Search Ticket ID</label>
+<input id="search" type="number"
+       placeholder="Enter ticket number"
+       oninput="displayTickets()">
+
+<p>Tickets are automatically sorted by priority.</p>
+
+<div id="tickets"></div>
+</section>
+
+</main>
+
+<script>
+let tickets = [
+    {
+        id: 1,
+        name: "David Miller",
+        department: "Management",
+        problem: "Computer mouse is broken.",
+        priority: "Low",
+        status: "New"
+    },
+    {
+        id: 2,
+        name: "Michael Brown",
+        department: "Box Office",
+        problem: "Ticket printer is not working.",
+        priority: "Medium",
+        status: "New"
+    },
+    {
+        id: 3,
+        name: "James Wilson",
+        department: "Projection Room",
+        problem: "Digital projector has stopped working.",
+        priority: "High",
+        status: "New"
+    },
+    {
+        id: 4,
+        name: "Jessica Taylor",
+        department: "Box Office",
+        problem: "Computer needs a software update.",
+        priority: "Low",
+        status: "New"
+    },
+    {
+        id: 5,
+        name: "Emily Davis",
+        department: "Management",
+        problem: "Scheduling software keeps freezing.",
+        priority: "Medium",
+        status: "New"
+    },
+    {
+        id: 6,
+        name: "Sarah Johnson",
+        department: "Concessions",
+        problem: "Credit card payment system is offline.",
+        priority: "High",
+        status: "New"
+    }
+];
+
+function submitTicket() {
+    let name = document.getElementById("name").value.trim();
+    let problem = document.getElementById("problem").value.trim();
+    let department = document.getElementById("department").value;
+    let priority = document.getElementById("priority").value;
+
+    if (!name || !problem) {
+        document.getElementById("message").textContent =
+            "Please enter your name and problem.";
+        return;
+    }
+
+    let id = Math.max(0, ...tickets.map(t => t.id)) + 1;
+
+    tickets.push({
+        id: id,
+        name: name,
+        department: department,
+        problem: problem,
+        priority: priority,
+        status: "New"
+    });
+
+    document.getElementById("message").textContent =
+        "Ticket #" + id + " submitted successfully!";
+
+    document.getElementById("search").value = "";
+
+    displayTickets();
+}
+
+function updateStatus(id, status) {
+    let ticket = tickets.find(t => t.id === id);
+
+    if (ticket) {
+        ticket.status = status;
+    }
+
+    displayTickets();
+}
+
+function displayTickets() {
+    let priorityOrder = {
+        High: 1,
+        Medium: 2,
+        Low: 3
+    };
+
+    tickets.sort((a, b) =>
+        priorityOrder[a.priority] -
+        priorityOrder[b.priority] || a.id - b.id
+    );
+
+    let container = document.getElementById("tickets");
+    container.replaceChildren();
+
+    let search = document.getElementById("search").value;
+
+    tickets.forEach(ticket => {
+        if (search && ticket.id !== Number(search)) {
+            return;
+        }
+
+        let card = document.createElement("div");
+        card.className = "ticket " + ticket.priority;
+
+        let title = document.createElement("h3");
+        title.textContent = "Ticket #" + ticket.id +
+                            " - " + ticket.priority;
+
+        card.appendChild(title);
+
+        [
+            "Employee: " + ticket.name,
+            "Department: " + ticket.department,
+            "Problem: " + ticket.problem,
+            "Status: " + ticket.status
+        ].forEach(text => {
+            let p = document.createElement("p");
+            p.textContent = text;
+            card.appendChild(p);
+        });
+
+        let select = document.createElement("select");
+
+        ["New", "In Progress", "Resolved"].forEach(status => {
+            let option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            select.appendChild(option);
+        });
+
+        select.value = ticket.status;
+
+        select.onchange = function() {
+            updateStatus(ticket.id, this.value);
+        };
+
+        card.appendChild(select);
+        container.appendChild(card);
+    });
+
+    document.getElementById("statistics").textContent =
+        "Total: " + tickets.length +
+        " | New: " +
+        tickets.filter(t => t.status === "New").length +
+        " | In Progress: " +
+        tickets.filter(t => t.status === "In Progress").length +
+        " | Resolved: " +
+        tickets.filter(t => t.status === "Resolved").length;
+}
+
+displayTickets();
+</script>
+
+</body>
+</html>
